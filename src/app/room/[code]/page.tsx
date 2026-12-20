@@ -149,10 +149,11 @@ export default function ParticipantRoomPage() {
     return () => clearInterval(timer);
   }, []);
 
-  // Reset selected option when question changes
+  // Reset selected option and transient error when question changes
   const currentQId = state?.currentQuestion?.id || null;
   useEffect(() => {
     setSelectedOption(null);
+    setError(null);
     autoTimeoutFiredForQ.current = null;
   }, [currentQId]);
 

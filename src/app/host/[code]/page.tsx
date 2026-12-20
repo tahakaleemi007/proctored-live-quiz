@@ -184,6 +184,15 @@ export default function HostDashboardPage() {
     return data.quiz.totalDurationSeconds * 1000;
   }, [data, nowTick, clockOffsetMs]);
 
+  // Immediately sync when countdown or active timer hits 0
+  useEffect(() => {
+    if (!data) return;
+    if ((data.session.status === "countdown" || data.session.status === "active") && remainingMs === 0) {
+      const t = setTimeout(fetchDashboard, 350);
+      return () => clearTimeout(t);
+    }
+  }, [data, remainingMs, fetchDashboard]);
+
   const sendControl = async (
     action: "start" | "pause" | "resume" | "extend" | "end",
     extraSeconds?: number

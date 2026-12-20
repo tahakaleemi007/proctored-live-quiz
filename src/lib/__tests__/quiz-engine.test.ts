@@ -52,6 +52,15 @@ describe("Deterministic seeded shuffling", () => {
     expect(opt1).toEqual(opt2);
     expect(opt1.map((o) => o.text).sort()).toEqual(["Alpha", "Beta", "Delta", "Gamma"]);
   });
+
+  it("produces different question or option permutations across distinct participants", () => {
+    const seenOrders = new Set<string>();
+    for (let i = 0; i < 10; i++) {
+      const order = getParticipantQuestionOrder(SAMPLE_QUESTIONS, `participant-${i}`);
+      seenOrders.add(order.map((q) => q.id).join(","));
+    }
+    expect(seenOrders.size).toBeGreaterThan(1);
+  });
 });
 
 describe("Server-side grading & client payload sanitization", () => {
@@ -60,6 +69,16 @@ describe("Server-side grading & client payload sanitization", () => {
     expect(payload).not.toBeNull();
     expect("correct_option" in (payload as unknown as Record<string, unknown>)).toBe(false);
     expect(payload?.options).toHaveLength(4);
+  });
+
+  it("rejects out-of-range shuffled option indexes", () => {
+    expect(() =>
+      gradeShuffledAnswer({
+        question: SAMPLE_QUESTIONS[0],
+        participantId: "user-99",
+        selectedShuffledIndex: 99,
+      })
+    ).toThrow("INVALID_OPTION_INDEX");
   });
 
   it("grades shuffled option selections accurately against original correct_option", () => {
